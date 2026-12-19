@@ -6,81 +6,664 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const { portfolio } = DETAILS_DATA;
+const { portfolio, brand } = DETAILS_DATA;
+const initialFeatured = portfolio.items[0];
+const initialThumbs = portfolio.items.slice(1, 4);
+
+const projectsPayload = JSON.stringify(
+  portfolio.items.map((item) => ({
+    code: item.code,
+    category: item.category,
+    categoryLabel: item.categoryLabel[locale],
+    title: item.title[locale],
+    location: item.location[locale],
+    area: item.area[locale],
+    service: item.service[locale],
+    image: item.image,
+  }))
+);
 ---
 
-<section class="dt-portfolio" id="projects">
-  <div class="dt-wrap">
-    <div class="dt-portfolio__head">
-      <div>
-        <p class="dt-eyebrow dt-eyebrow--light">{portfolio.eyebrow[locale]}</p>
-        <h2>{portfolio.title[locale]}</h2>
-      </div>
+<section class="dt-portfolio" id="projects" data-locale={locale} data-wa={brand.whatsapp}>
+  <!-- Subtle Architectural CAD Graph & Faint Wireframe Elevation Backdrop -->
+  <div class="dt-pf-bg" aria-hidden="true">
+    <div class="dt-pf-bg__grid"></div>
+    <svg class="dt-pf-bg__wireframe" viewBox="0 0 420 260" fill="none">
+      <g stroke="rgba(16,40,53,0.16)" stroke-width="0.9">
+        <polygon points="10,250 10,48 92,16 92,250" />
+        <polygon points="92,16 176,54 176,250 92,250" />
+        <polygon points="164,250 164,78 254,42 254,250" />
+        <polygon points="254,42 332,80 332,250 254,250" />
+        <line x1="30" y1="40" x2="30" y2="250" />
+        <line x1="52" y1="31" x2="52" y2="250" />
+        <line x1="72" y1="24" x2="72" y2="250" />
+        <line x1="112" y1="26" x2="112" y2="250" />
+        <line x1="134" y1="36" x2="134" y2="250" />
+        <line x1="156" y1="45" x2="156" y2="250" />
+        <line x1="190" y1="68" x2="190" y2="250" />
+        <line x1="214" y1="58" x2="214" y2="250" />
+        <line x1="236" y1="49" x2="236" y2="250" />
+        <line x1="274" y1="52" x2="274" y2="250" />
+        <line x1="296" y1="63" x2="296" y2="250" />
+        <line x1="10" y1="88" x2="92" y2="56" />
+        <line x1="10" y1="126" x2="92" y2="94" />
+        <line x1="10" y1="164" x2="92" y2="132" />
+        <line x1="10" y1="202" x2="92" y2="170" />
+        <line x1="92" y1="56" x2="176" y2="92" />
+        <line x1="92" y1="94" x2="176" y2="130" />
+        <line x1="92" y1="132" x2="176" y2="168" />
+        <line x1="164" y1="116" x2="254" y2="80" />
+        <line x1="164" y1="154" x2="254" y2="118" />
+        <line x1="254" y1="80" x2="332" y2="116" />
+        <line x1="254" y1="118" x2="332" y2="154" />
+        <line x1="0" y1="250" x2="410" y2="250" stroke="rgba(168,130,66,0.32)" />
+      </g>
+    </svg>
+    <div class="dt-pf-bg__coords dt-ltr dt-mono">
+      <span>24.7136° N</span>
+      <span>46.6753° E</span>
+    </div>
+  </div>
 
-      <div class="dt-filters" role="tablist" aria-label={locale === 'ar' ? 'تصنيف المشاريع' : 'Filter projects'}>
+  <div class="dt-wrap dt-pf-wrap">
+    <!-- Architectural Sheet Top Bar -->
+    <div class="dt-pf-topbar">
+      <div class="dt-pf-topbar__brand">
+        <img
+          src={brand.logoMark}
+          alt=""
+          width="24"
+          height="42"
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+        />
+        <span class="dt-ltr dt-mono">DETAILS · CONSULTING ENGINEERS</span>
+      </div>
+      <span class="dt-pf-topbar__code dt-ltr dt-mono">PROJECT PORTFOLIO / DT-26</span>
+    </div>
+
+    <!-- Centered Editorial Heading + Gold Rules -->
+    <div class="dt-pf-head">
+      <h2>{portfolio.title[locale]}</h2>
+      <p class="dt-pf-head__sub">
+        <span class="dt-pf-head__rule" aria-hidden="true"></span>
+        <span>{portfolio.eyebrow[locale]}</span>
+        <span class="dt-pf-head__rule" aria-hidden="true"></span>
+      </p>
+
+      <!-- 4 Interactive Category Pills with Architectural SVG Icons -->
+      <div class="dt-pf-filters" role="tablist" aria-label={locale === 'ar' ? 'تصنيف المشاريع' : 'Filter projects'}>
         {portfolio.filters.map((f, idx) => (
           <button
             type="button"
-            class="dt-filter-btn"
-            data-filter={f.id}
+            role="tab"
+            class="dt-pf-pill"
+            data-pf-filter={f.id}
             data-active={idx === 0 ? '' : undefined}
+            aria-selected={idx === 0 ? 'true' : 'false'}
           >
-            {f.label[locale]}
+            <span class="dt-pf-pill__ic" aria-hidden="true">
+              {f.id === 'all' && (
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="2.5" y="2.5" width="5" height="5" rx="1" />
+                  <rect x="10.5" y="2.5" width="5" height="5" rx="1" />
+                  <rect x="2.5" y="10.5" width="5" height="5" rx="1" />
+                  <rect x="10.5" y="10.5" width="5" height="5" rx="1" />
+                </svg>
+              )}
+              {f.id === 'commercial' && (
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M3 15.5V4.5L9 2.5L15 4.5V15.5M2 15.5H16" />
+                  <path d="M6.5 7H8M10 7H11.5M6.5 10H8M10 10H11.5M8 15.5V12.5H10V15.5" />
+                </svg>
+              )}
+              {f.id === 'residential' && (
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M2.5 8.5L9 3L15.5 8.5M4.5 7.5V15H13.5V7.5" />
+                  <path d="M7.5 15V11H10.5V15" />
+                </svg>
+              )}
+              {f.id === 'planning' && (
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M9 15.5C9 15.5 14 11.4 14 7.5A5 5 0 0 0 4 7.5C4 11.4 9 15.5 9 15.5Z" />
+                  <circle cx="9" cy="7.5" r="1.8" />
+                </svg>
+              )}
+            </span>
+            <span>{f.label[locale]}</span>
           </button>
         ))}
       </div>
     </div>
 
-    <div class="dt-proj-grid" id="dt-proj-grid">
-      {portfolio.items.map((item) => (
-        <article
-          class="dt-proj-card"
-          data-cat={item.category}
-          data-featured={item.featured ? 'true' : undefined}
-        >
-          <div class="dt-proj-card__media">
-            <img
-              src={item.image}
-              alt={item.title[locale]}
-              width="1200"
-              height="750"
-              loading="lazy"
-              decoding="async"
-            />
-            <span class="dt-proj-card__code dt-ltr">{item.code}</span>
-          </div>
-          <div class="dt-proj-card__body">
-            <div>
-              <span class="dt-proj-card__cat">{item.categoryLabel[locale]}</span>
-              <h3 class="dt-proj-card__title">{item.title[locale]}</h3>
+    <!-- 1. FEATURED PROJECT HERO STAGE -->
+    <article class="dt-pf-featured" id="dt-pf-featured" aria-live="polite">
+      <div class="dt-pf-featured__media" id="dt-pf-swipe-area">
+        <img
+          id="dt-pf-feat-img"
+          src={initialFeatured.image}
+          alt={initialFeatured.title[locale]}
+          width="1200"
+          height="750"
+          loading="eager"
+          decoding="async"
+        />
+        <span class="dt-pf-featured__badge dt-ltr dt-mono">FEATURED PROJECT</span>
+        <span class="dt-pf-featured__code dt-ltr dt-mono" id="dt-pf-feat-code">
+          {initialFeatured.code}
+        </span>
+      </div>
+
+      <div class="dt-pf-featured__panel">
+        <div class="dt-pf-featured__content">
+          <h3 class="dt-pf-featured__title" id="dt-pf-feat-title">
+            {initialFeatured.title[locale]}
+          </h3>
+          <span class="dt-pf-featured__line" aria-hidden="true"></span>
+
+          <ul class="dt-pf-specs">
+            <li>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M10 17.5S15.5 12.8 15.5 8.5A5.5 5.5 0 1 0 4.5 8.5C4.5 12.8 10 17.5 10 17.5Z" />
+                <circle cx="10" cy="8.5" r="2" />
+              </svg>
+              <span id="dt-pf-feat-loc">{initialFeatured.location[locale]}</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="13" height="13" rx="1.5" />
+                <path d="M7 3.5V6M13 3.5V6M3.5 10H6M14 10H16.5" />
+              </svg>
+              <span id="dt-pf-feat-area" style="font-variant-numeric: tabular-nums">{initialFeatured.area[locale]}</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="10" cy="10" r="3" />
+                <path d="M10 2.5V5M10 15V17.5M2.5 10H5M15 10H17.5M4.7 4.7L6.5 6.5M13.5 13.5L15.3 15.3M15.3 4.7L13.5 6.5M6.5 13.5L4.7 15.3" />
+              </svg>
+              <span id="dt-pf-feat-srv">{initialFeatured.service[locale]}</span>
+            </li>
+          </ul>
+        </div>
+
+        <button type="button" class="dt-pf-featured__cta" id="dt-pf-open-detail">
+          <span>{locale === 'ar' ? 'اكتشف المشروع' : 'Explore Project'}</span>
+          <span class="dt-arrow" aria-hidden="true">←</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- 2. THREE-CARD MINI GALLERY STRIP + FLOATING PREV/NEXT ARROWS -->
+    <div class="dt-pf-strip-wrap">
+      <button
+        type="button"
+        class="dt-pf-arrow dt-pf-arrow--prev"
+        id="dt-pf-prev"
+        aria-label={locale === 'ar' ? 'المشروع السابق' : 'Previous project'}
+      >
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="8,4 14,10 8,16" />
+        </svg>
+      </button>
+
+      <div class="dt-pf-thumbs" id="dt-pf-thumbs" role="list">
+        {initialThumbs.map((item, idx) => (
+          <button
+            type="button"
+            class="dt-pf-thumb"
+            data-thumb-slot={idx}
+            data-project-code={item.code}
+            role="listitem"
+          >
+            <div class="dt-pf-thumb__media">
+              <img
+                src={item.image}
+                alt={item.title[locale]}
+                width="600"
+                height="375"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
-            <div class="dt-proj-card__meta">
-              <div>{item.location[locale]}</div>
-              <div style="font-variant-numeric: tabular-nums; color: var(--dt-gold-bright)">{item.area[locale]}</div>
+            <div class="dt-pf-thumb__body">
+              <strong class="dt-pf-thumb__title">{item.title[locale]}</strong>
+              <div class="dt-pf-thumb__meta">
+                <span class="dt-pf-thumb__code dt-ltr dt-mono">
+                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                    <path d="M3 1.8H8.8L11.2 4.2V12.2H3V1.8Z" />
+                    <line x1="5" y1="7" x2="9" y2="7" />
+                    <line x1="5" y1="9.5" x2="8" y2="9.5" />
+                  </svg>
+                  {item.code}
+                </span>
+                <i class="dt-pf-thumb__sep" aria-hidden="true"></i>
+                <span class="dt-pf-thumb__area">
+                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                    <rect x="2.2" y="2.2" width="9.6" height="9.6" rx="1" />
+                  </svg>
+                  {item.area[locale]}
+                </span>
+              </div>
             </div>
+          </button>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        class="dt-pf-arrow dt-pf-arrow--next"
+        id="dt-pf-next"
+        aria-label={locale === 'ar' ? 'المشروع التالي' : 'Next project'}
+      >
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="12,4 6,10 12,16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 3. PROGRESS TRACKER (01 / 26 + 5s AUTOPLAY BAR) + SWIPE HINT + VIEW ALL 26 -->
+    <div class="dt-pf-bar">
+      <div class="dt-pf-progress-wrap">
+        <span class="dt-pf-counter dt-ltr dt-mono" id="dt-pf-counter">01 / 26</span>
+        <div class="dt-pf-track" aria-hidden="true">
+          <span class="dt-pf-track__fill" id="dt-pf-track-fill" style="width: 3.85%"></span>
+          <span class="dt-pf-track__timer" id="dt-pf-track-timer"></span>
+        </div>
+      </div>
+
+      <div class="dt-pf-hint">
+        <span class="dt-pf-hint__rule" aria-hidden="true"></span>
+        <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <path d="M5 7L2.5 9.5L5 12M17 7L19.5 9.5L17 12M3 9.5H19" />
+          <path d="M11 10.5V16.5C11 17.6 10.1 18.5 9 18.5H8" />
+        </svg>
+        <span>{locale === 'ar' ? 'اسحب لاستكشاف المشاريع' : 'Swipe to explore projects'}</span>
+        <span class="dt-pf-hint__rule" aria-hidden="true"></span>
+      </div>
+
+      <button type="button" class="dt-pf-all-btn" id="dt-pf-open-all">
+        <span>{locale === 'ar' ? 'استعرض جميع المشاريع' : 'View All 26 Projects'}</span>
+        <span class="dt-pf-all-btn__chev" aria-hidden="true">{locale === 'ar' ? '«' : '»'}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SLEEK PROJECT DETAIL MODAL ("اكتشف المشروع") -->
+  <div class="dt-pf-modal" id="dt-pf-detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dt-pf-modal-title">
+    <div class="dt-pf-modal__backdrop" data-pf-close></div>
+    <div class="dt-pf-modal__card">
+      <button type="button" class="dt-pf-modal__close" data-pf-close aria-label={locale === 'ar' ? 'إغلاق' : 'Close'}>✕</button>
+      <div class="dt-pf-modal__media">
+        <img id="dt-pf-modal-img" src={initialFeatured.image} alt="" width="1200" height="750" />
+        <span class="dt-pf-featured__code dt-ltr dt-mono" id="dt-pf-modal-code">{initialFeatured.code}</span>
+      </div>
+      <div class="dt-pf-modal__body">
+        <span class="dt-pf-modal__cat" id="dt-pf-modal-cat">{initialFeatured.categoryLabel[locale]}</span>
+        <h3 id="dt-pf-modal-title">{initialFeatured.title[locale]}</h3>
+        <div class="dt-pf-modal__specs">
+          <div>
+            <span>{locale === 'ar' ? 'الموقع' : 'Location'}</span>
+            <strong id="dt-pf-modal-loc">{initialFeatured.location[locale]}</strong>
           </div>
-        </article>
-      ))}
+          <div>
+            <span>{locale === 'ar' ? 'المساحة / النطاق' : 'Area / Scale'}</span>
+            <strong id="dt-pf-modal-area">{initialFeatured.area[locale]}</strong>
+          </div>
+          <div>
+            <span>{locale === 'ar' ? 'الخدمة الهندسية' : 'Engineering Scope'}</span>
+            <strong id="dt-pf-modal-srv">{initialFeatured.service[locale]}</strong>
+          </div>
+        </div>
+        <div class="dt-pf-modal__actions">
+          <a href="#contact" class="dt-btn dt-btn--navy" id="dt-pf-modal-wa" target="_blank" rel="noopener">
+            {locale === 'ar' ? 'اطلب تصميماً مماثلاً عبر واتساب' : 'Request Similar Project via WhatsApp'}
+            <span class="dt-arrow" aria-hidden="true">←</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALL 26 PROJECTS CATALOGUE MODAL ("استعرض جميع المشاريع") -->
+  <div class="dt-pf-modal dt-pf-modal--catalogue" id="dt-pf-all-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dt-pf-all-title">
+    <div class="dt-pf-modal__backdrop" data-pf-close></div>
+    <div class="dt-pf-modal__card dt-pf-modal__card--wide">
+      <div class="dt-pf-cat-head">
+        <div>
+          <span class="dt-ltr dt-mono" style="font-size:0.66rem; color:var(--dt-gold-deep); letter-spacing:0.14em">DETAILS · DT-26 ARCHIVE</span>
+          <h3 id="dt-pf-all-title">{locale === 'ar' ? 'الأرشيف الكامل — 26 مشروعاً موثقاً' : 'Complete Archive — 26 Verified Projects'}</h3>
+        </div>
+        <button type="button" class="dt-pf-modal__close" data-pf-close aria-label={locale === 'ar' ? 'إغلاق' : 'Close'}>✕</button>
+      </div>
+      <div class="dt-pf-cat-grid" id="dt-pf-cat-grid">
+        {portfolio.items.map((item) => (
+          <button type="button" class="dt-pf-cat-item" data-cat-pick={item.code}>
+            <div class="dt-pf-cat-item__media">
+              <img src={item.image} alt={item.title[locale]} width="480" height="300" loading="lazy" decoding="async" />
+              <span class="dt-ltr dt-mono">{item.code}</span>
+            </div>
+            <div class="dt-pf-cat-item__body">
+              <strong>{item.title[locale]}</strong>
+              <span>{item.location[locale]} · {item.area[locale]}</span>
+            </div>
+          </button>
+        ))}
+      </div>
     </div>
   </div>
 </section>
 
-<script is:inline>
+<script is:inline define:vars={{ projectsPayload }}>
   (() => {
-    const btns = document.querySelectorAll('[data-filter]');
-    const cards = document.querySelectorAll('.dt-proj-card');
-    btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const cat = btn.getAttribute('data-filter') || 'all';
-        btns.forEach((b) => b.removeAttribute('data-active'));
-        btn.setAttribute('data-active', '');
+    const allItems = JSON.parse(projectsPayload);
+    const sec = document.getElementById('projects');
+    if (!sec || !allItems.length) return;
 
-        cards.forEach((c) => {
-          const match = cat === 'all' || c.getAttribute('data-cat') === cat;
-          if (match) c.removeAttribute('hidden');
-          else c.setAttribute('hidden', '');
+    const locale = sec.getAttribute('data-locale') || 'ar';
+    const waNumber = sec.getAttribute('data-wa') || '966590722827';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const AUTO_MS = 5000;
+
+    const filterBtns = sec.querySelectorAll('[data-pf-filter]');
+    const featuredCard = document.getElementById('dt-pf-featured');
+    const featImg = document.getElementById('dt-pf-feat-img');
+    const featCode = document.getElementById('dt-pf-feat-code');
+    const featTitle = document.getElementById('dt-pf-feat-title');
+    const featLoc = document.getElementById('dt-pf-feat-loc');
+    const featArea = document.getElementById('dt-pf-feat-area');
+    const featSrv = document.getElementById('dt-pf-feat-srv');
+    const thumbsWrap = document.getElementById('dt-pf-thumbs');
+    const counterEl = document.getElementById('dt-pf-counter');
+    const trackFill = document.getElementById('dt-pf-track-fill');
+    const trackTimer = document.getElementById('dt-pf-track-timer');
+    const prevBtn = document.getElementById('dt-pf-prev');
+    const nextBtn = document.getElementById('dt-pf-next');
+    const openDetailBtn = document.getElementById('dt-pf-open-detail');
+    const openAllBtn = document.getElementById('dt-pf-open-all');
+    const detailModal = document.getElementById('dt-pf-detail-modal');
+    const allModal = document.getElementById('dt-pf-all-modal');
+
+    let activeFilter = 'all';
+    let filtered = allItems.slice();
+    let currentIdx = 0;
+    let isHovered = false;
+    let isVisible = true;
+    let isModalOpen = false;
+    let autoTimer = null;
+
+    const pad2 = (n) => String(n).padStart(2, '0');
+
+    const restartTimerBar = () => {
+      if (!trackTimer) return;
+      trackTimer.style.animation = 'none';
+      void trackTimer.offsetWidth;
+      if (!reducedMotion && !isHovered && !isModalOpen && isVisible && filtered.length > 1) {
+        trackTimer.style.animation = `dt-pf-countdown ${AUTO_MS}ms linear forwards`;
+      }
+    };
+
+    const renderThumbs = () => {
+      if (!thumbsWrap) return;
+      const count = Math.min(3, Math.max(0, filtered.length - 1));
+      const slots = thumbsWrap.querySelectorAll('[data-thumb-slot]');
+
+      slots.forEach((slotEl, offset) => {
+        if (offset >= count) {
+          slotEl.setAttribute('hidden', '');
+          return;
+        }
+        slotEl.removeAttribute('hidden');
+        const targetIdx = (currentIdx + 1 + offset) % filtered.length;
+        const item = filtered[targetIdx];
+        slotEl.setAttribute('data-project-code', item.code);
+
+        const img = slotEl.querySelector('img');
+        const title = slotEl.querySelector('.dt-pf-thumb__title');
+        const codeEl = slotEl.querySelector('.dt-pf-thumb__code');
+        const areaEl = slotEl.querySelector('.dt-pf-thumb__area');
+
+        if (img) {
+          img.src = item.image;
+          img.alt = item.title;
+        }
+        if (title) title.textContent = item.title;
+        if (codeEl && codeEl.lastChild) {
+          codeEl.lastChild.textContent = ` ${item.code}`;
+        }
+        if (areaEl && areaEl.lastChild) {
+          areaEl.lastChild.textContent = ` ${item.area}`;
+        }
+      });
+    };
+
+    const render = (animate = true) => {
+      const item = filtered[currentIdx];
+      if (!item) return;
+
+      if (animate && featuredCard && !reducedMotion) {
+        featuredCard.classList.remove('is-switching');
+        void featuredCard.offsetWidth;
+        featuredCard.classList.add('is-switching');
+      }
+
+      if (featImg) {
+        featImg.src = item.image;
+        featImg.alt = item.title;
+      }
+      if (featCode) featCode.textContent = item.code;
+      if (featTitle) featTitle.textContent = item.title;
+      if (featLoc) featLoc.textContent = item.location;
+      if (featArea) featArea.textContent = item.area;
+      if (featSrv) featSrv.textContent = item.service;
+
+      if (counterEl) {
+        counterEl.textContent = `${pad2(currentIdx + 1)} / ${pad2(filtered.length)}`;
+      }
+      if (trackFill) {
+        const pct = ((currentIdx + 1) / filtered.length) * 100;
+        trackFill.style.width = `${pct.toFixed(2)}%`;
+      }
+
+      renderThumbs();
+      restartTimerBar();
+    };
+
+    const stopAuto = () => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      if (trackTimer) trackTimer.style.animation = 'none';
+    };
+
+    const startAuto = () => {
+      stopAuto();
+      if (reducedMotion || isHovered || isModalOpen || !isVisible || filtered.length <= 1) return;
+      restartTimerBar();
+      autoTimer = setInterval(() => {
+        currentIdx = (currentIdx + 1) % filtered.length;
+        render(true);
+      }, AUTO_MS);
+    };
+
+    const goNext = () => {
+      currentIdx = (currentIdx + 1) % filtered.length;
+      render(true);
+      startAuto();
+    };
+
+    const goPrev = () => {
+      currentIdx = (currentIdx - 1 + filtered.length) % filtered.length;
+      render(true);
+      startAuto();
+    };
+
+    // Filter clicks
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-pf-filter') || 'all';
+        activeFilter = cat;
+        filterBtns.forEach((b) => {
+          b.removeAttribute('data-active');
+          b.setAttribute('aria-selected', 'false');
         });
+        btn.setAttribute('data-active', '');
+        btn.setAttribute('aria-selected', 'true');
+
+        filtered = cat === 'all' ? allItems.slice() : allItems.filter((i) => i.category === cat);
+        currentIdx = 0;
+        render(true);
+        startAuto();
       });
     });
+
+    // Thumbnail clicks promote directly to Featured
+    thumbsWrap?.querySelectorAll('[data-thumb-slot]').forEach((slotEl) => {
+      slotEl.addEventListener('click', () => {
+        const code = slotEl.getAttribute('data-project-code');
+        const idx = filtered.findIndex((i) => i.code === code);
+        if (idx >= 0) {
+          currentIdx = idx;
+          render(true);
+          startAuto();
+        }
+      });
+    });
+
+    prevBtn?.addEventListener('click', goPrev);
+    nextBtn?.addEventListener('click', goNext);
+
+    // Pause autoplay on hover/focus inside showcase
+    sec.addEventListener('mouseenter', () => {
+      isHovered = true;
+      stopAuto();
+    });
+    sec.addEventListener('mouseleave', () => {
+      isHovered = false;
+      startAuto();
+    });
+
+    // Touch & pointer swipe support on Featured stage
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    const swipeArea = document.getElementById('dt-pf-swipe-area');
+    swipeArea?.addEventListener(
+      'touchstart',
+      (e) => {
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    swipeArea?.addEventListener(
+      'touchend',
+      (e) => {
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+          const isRtl = document.documentElement.dir === 'rtl';
+          if (dx < 0) isRtl ? goPrev() : goNext();
+          else isRtl ? goNext() : goPrev();
+        }
+      },
+      { passive: true }
+    );
+
+    // Project Detail Modal ("اكتشف المشروع")
+    const openDetailModal = () => {
+      const item = filtered[currentIdx];
+      if (!item || !detailModal) return;
+      const img = document.getElementById('dt-pf-modal-img');
+      const code = document.getElementById('dt-pf-modal-code');
+      const cat = document.getElementById('dt-pf-modal-cat');
+      const title = document.getElementById('dt-pf-modal-title');
+      const loc = document.getElementById('dt-pf-modal-loc');
+      const area = document.getElementById('dt-pf-modal-area');
+      const srv = document.getElementById('dt-pf-modal-srv');
+      const wa = document.getElementById('dt-pf-modal-wa');
+
+      if (img) {
+        img.src = item.image;
+        img.alt = item.title;
+      }
+      if (code) code.textContent = item.code;
+      if (cat) cat.textContent = item.categoryLabel;
+      if (title) title.textContent = item.title;
+      if (loc) loc.textContent = item.location;
+      if (area) area.textContent = item.area;
+      if (srv) srv.textContent = item.service;
+      if (wa) {
+        const msg =
+          locale === 'ar'
+            ? `السلام عليكم، أرغب في الاستفسار عن مشروع مشابه لمشروع (${item.code} — ${item.title}).`
+            : `Hello DETAILS Consulting Engineers, I would like to inquire about a project similar to (${item.code} — ${item.title}).`;
+        wa.setAttribute('href', `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`);
+      }
+      detailModal.removeAttribute('hidden');
+      isModalOpen = true;
+      stopAuto();
+    };
+
+    const closeAllModals = () => {
+      detailModal?.setAttribute('hidden', '');
+      allModal?.setAttribute('hidden', '');
+      isModalOpen = false;
+      startAuto();
+    };
+
+    openDetailBtn?.addEventListener('click', openDetailModal);
+    openAllBtn?.addEventListener('click', () => {
+      allModal?.removeAttribute('hidden');
+      isModalOpen = true;
+      stopAuto();
+    });
+
+    sec.querySelectorAll('[data-pf-close]').forEach((el) => {
+      el.addEventListener('click', closeAllModals);
+    });
+
+    // Picking any project from the All-26 Archive Modal jumps directly to it
+    sec.querySelectorAll('[data-cat-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.getAttribute('data-cat-pick');
+        // Switch back to 'all' if needed so the picked project is always found
+        let idx = filtered.findIndex((i) => i.code === code);
+        if (idx < 0) {
+          activeFilter = 'all';
+          filtered = allItems.slice();
+          filterBtns.forEach((b) => {
+            const isAll = b.getAttribute('data-pf-filter') === 'all';
+            if (isAll) b.setAttribute('data-active', '');
+            else b.removeAttribute('data-active');
+            b.setAttribute('aria-selected', isAll ? 'true' : 'false');
+          });
+          idx = filtered.findIndex((i) => i.code === code);
+        }
+        if (idx >= 0) {
+          currentIdx = idx;
+          render(true);
+        }
+        closeAllModals();
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isModalOpen) closeAllModals();
+    });
+
+    // Only auto-advance while portfolio section is in viewport
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) startAuto();
+        else stopAuto();
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(sec);
+
+    render(false);
+    startAuto();
   })();
 </script>

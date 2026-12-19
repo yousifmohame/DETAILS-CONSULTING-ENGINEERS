@@ -1,0 +1,237 @@
+---
+import { DETAILS_DATA, type Locale } from '../data/details.data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { about, brand, hero } = DETAILS_DATA;
+const backdropImage = hero.models[0].image;
+---
+
+<div class="dt-partners-sheet" aria-labelledby="dt-partners-heading">
+  <!-- Architectural CAD Blueprint & Translucent Glass-Facade Sketch Backdrop -->
+  <div class="dt-partners-sheet__grid" aria-hidden="true"></div>
+  <div class="dt-partners-sheet__art" aria-hidden="true">
+    <img
+      src={backdropImage}
+      alt=""
+      width="1200"
+      height="750"
+      loading="lazy"
+      decoding="async"
+      class="dt-partners-sheet__art-photo"
+    />
+    <img
+      src={backdropImage}
+      alt=""
+      width="1200"
+      height="750"
+      loading="lazy"
+      decoding="async"
+      class="dt-partners-sheet__art-cad"
+    />
+  </div>
+
+  <!-- Top Sheet Reference Header -->
+  <div class="dt-partners-sheet__topbar">
+    <div class="dt-partners-sheet__brand">
+      <img
+        src={brand.logoMark}
+        alt=""
+        width="26"
+        height="45"
+        loading="lazy"
+        decoding="async"
+        aria-hidden="true"
+      />
+      <span class="dt-ltr dt-mono">DETAILS · CONSULTING ENGINEERS</span>
+    </div>
+    <span class="dt-partners-sheet__sheet-no dt-ltr dt-mono">PARTNERS / 01</span>
+  </div>
+
+  <!-- Editorial Architectural Heading Block -->
+  <div class="dt-partners-sheet__head">
+    <p class="dt-partners-sheet__eyebrow dt-ltr dt-mono">
+      <span class="dt-partners-sheet__rule" aria-hidden="true"></span>
+      <span>OUR PARTNERS</span>
+    </p>
+    <h3 id="dt-partners-heading" class="dt-partners-sheet__title">
+      {about.partnersTitle[locale]}
+    </h3>
+    <p class="dt-partners-sheet__sub">{about.partnersSubtitle[locale]}</p>
+  </div>
+
+  <!-- 16 Elevated Architectural Partner Logo Cards (4x4 Desktop / 2x8 Mobile) -->
+  <ul class="dt-partners-board">
+    {about.partners.map((p) => (
+      <li class="dt-partner-card" style={`--partner-accent: ${p.accent}`}>
+        <div class="dt-partner-card__mark" aria-hidden="true">
+          {p.id === 'ithraa' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M11 40V22L24 10L37 22V40" stroke="#C49A48" stroke-width="2.4" stroke-linejoin="round" />
+              <path d="M16.5 40V24.5L24 17.5L31.5 24.5V40" stroke="#C49A48" stroke-width="2.2" stroke-linejoin="round" />
+              <line x1="21.5" y1="40" x2="21.5" y2="23" stroke="#C49A48" stroke-width="2.1" />
+              <line x1="26.5" y1="40" x2="26.5" y2="23" stroke="#C49A48" stroke-width="2.1" />
+            </svg>
+          )}
+          {p.id === 'alramz' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M8 38L24 10L40 38H34.5L24 19.6L13.5 38H8Z" fill="#111820" />
+              <path d="M16.5 38L24 24.8L31.5 38H27.2L24 32.1L20.8 38H16.5Z" fill="#111820" />
+            </svg>
+          )}
+          {p.id === 'sab' && (
+            <svg viewBox="0 0 56 36" fill="none">
+              <polygon points="14,4 42,4 28,18" fill="#DB0011" />
+              <polygon points="14,32 42,32 28,18" fill="#DB0011" />
+              <polygon points="14,4 14,32 2,18" fill="#DB0011" />
+              <polygon points="42,4 42,32 54,18" fill="#DB0011" />
+            </svg>
+          )}
+          {p.id === 'alfanar' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="16.5" fill="#0077C8" />
+              <path d="M7.5 24H40.5M10.5 16.5H37.5M10.5 31.5H37.5" stroke="#FFFFFF" stroke-width="1.5" />
+              <path d="M24 7.5V40.5M16.5 9C13.8 18 13.8 30 16.5 39M31.5 9C34.2 18 34.2 30 31.5 39" stroke="#FFFFFF" stroke-width="1.5" />
+              <polygon points="33,34 42,41 37,31" fill="#0077C8" />
+            </svg>
+          )}
+          {p.id === 'estad' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M8 17.5C16 14 27 11.5 40 10.5V16.2C27.5 17.2 17 19.6 8 23V17.5Z" fill="#0B4E47" />
+              <path d="M8 25.5C16 22 27 19.5 40 18.5V24.2C27.5 25.2 17 27.6 8 31V25.5Z" fill="#0B4E47" />
+              <path d="M8 33.5C16 30 27 27.5 40 26.5V32.2C27.5 33.2 17 35.6 8 39V33.5Z" fill="#176960" />
+            </svg>
+          )}
+          {p.id === 'tark' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M9 11H39L34 19H12.5L9 11Z" fill="#56B4E0" />
+              <path d="M25 11H39L26 39H17.5L25 11Z" fill="#1C6EA4" />
+            </svg>
+          )}
+          {p.id === 'zawaya' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M10 10H36V36H10V18H15V31H31V15H10V10Z" fill="#C49A48" />
+              <path d="M18 18H38V38H22V33H33V23H23V28H18V18Z" fill="#102835" />
+            </svg>
+          )}
+          {p.id === 'waeda' && (
+            <svg viewBox="0 0 54 40" fill="none">
+              <polygon points="4,8 15,8 23,32 16,32" fill="#6EC2B7" />
+              <polygon points="16,32 27,13 33,23 23,32" fill="#37978A" />
+              <polygon points="27,13 38,32 31,32 23,19" fill="#58B0A4" />
+              <polygon points="31,32 41,8 50,8 38,32" fill="#7ACBC0" />
+            </svg>
+          )}
+          {p.id === 'aupit' && (
+            <svg viewBox="0 0 52 38" fill="none">
+              <path d="M8 22L26 8L44 22H37.5L26 13.2L14.5 22H8Z" fill="#144E6E" />
+              <path d="M14 27L26 17.5L38 27H32.5L26 21.8L19.5 27H14Z" fill="#2A749A" />
+            </svg>
+          )}
+          {p.id === 'alarab-dev' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <polygon points="24,8 42,39 33,39 24,22.5 15,39 6,39" fill="#198C73" />
+              <polygon points="24,28.5 30,39 18,39" fill="#126855" />
+            </svg>
+          )}
+          {p.id === 'jedar' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M11 40V22L15 19V40H11Z" fill="#8B6240" />
+              <path d="M17 40V16L21 13V40H17Z" fill="#7B5233" />
+              <path d="M23 40V10L27 13V40H23Z" fill="#684327" />
+              <path d="M29 40V16L33 19V40H29Z" fill="#7B5233" />
+              <path d="M35 40V22L39 25V40H35Z" fill="#8B6240" />
+            </svg>
+          )}
+          {p.id === 'habdan' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M10 10H18V22H30V10H38V38H30V28H18V38H10V10Z" fill="#142A45" />
+              <path d="M27 10H38V38H30V24H27V10Z" fill="#C49A48" />
+            </svg>
+          )}
+          {p.id === 'albanon' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M11 39V19L24 9L37 19V39H11Z" stroke="#C49A48" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M17 39V22L24 16.5L31 22V39" stroke="#C49A48" stroke-width="2" stroke-linejoin="round" />
+              <path d="M21.5 39V27.5C21.5 26 22.6 25 24 25C25.4 25 26.5 26 26.5 27.5V39" stroke="#C49A48" stroke-width="1.9" />
+            </svg>
+          )}
+          {p.id === 'alarab-re' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M8 39L24 9L40 39H34.5L24 19.5L13.5 39H8Z" fill="#142740" />
+              <path d="M18 33H30L32.5 37.5H15.5L18 33Z" fill="#142740" />
+              <line x1="24" y1="22" x2="29.5" y2="33" stroke="#C49A48" stroke-width="1.8" />
+            </svg>
+          )}
+          {p.id === 'suhaim' && (
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="10" y="25" width="3.5" height="14" rx="1" fill="#C49A48" />
+              <rect x="16" y="18" width="3.5" height="21" rx="1" fill="#C49A48" />
+              <rect x="22" y="10" width="4" height="29" rx="1" fill="#B08435" />
+              <rect x="28.5" y="16" width="3.5" height="23" rx="1" fill="#C49A48" />
+              <rect x="34.5" y="23" width="3.5" height="16" rx="1" fill="#C49A48" />
+            </svg>
+          )}
+          {p.id === 'sohar' && (
+            <svg viewBox="0 0 54 40" fill="none">
+              <path d="M44 10C30 9 14 11.5 11 17.5C8.5 22.5 25 21 28 24.5C30.5 27.5 19 31.5 7 32.5C22 33 41 29.5 43.5 23C45.5 17.5 28 19 25 16C22.8 13.8 33 11.5 44 10Z" fill="#11418C" />
+            </svg>
+          )}
+        </div>
+
+        <div class="dt-partner-card__text">
+          {locale === 'ar' ? (
+            p.enFirst ? (
+              <>
+                <strong
+                  class="dt-partner-card__main dt-ltr"
+                  style={p.brandColor ? `color: ${p.brandColor}` : undefined}
+                >
+                  {p.en}
+                </strong>
+                <span class="dt-partner-card__sub">{p.ar}</span>
+              </>
+            ) : (
+              <>
+                <strong
+                  class="dt-partner-card__main"
+                  style={p.brandColor ? `color: ${p.brandColor}` : undefined}
+                >
+                  {p.ar}
+                </strong>
+                <span
+                  class="dt-partner-card__sub dt-ltr dt-mono"
+                  style={p.brandColor ? `color: ${p.brandColor}` : undefined}
+                >
+                  {p.en}
+                </span>
+              </>
+            )
+          ) : (
+            <>
+              <strong
+                class="dt-partner-card__main"
+                style={p.brandColor ? `color: ${p.brandColor}` : undefined}
+              >
+                {p.en}
+              </strong>
+              <span class="dt-partner-card__sub" dir="rtl">{p.ar}</span>
+            </>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <!-- Bottom Architectural Sheet Datum Rule -->
+  <div class="dt-partners-sheet__foot dt-ltr dt-mono">
+    <span class="dt-partners-sheet__tagline">
+      <i aria-hidden="true"></i>
+      RELATIONSHIPS BUILT ON TRUST · RIYADH
+    </span>
+    <span>DT / PARTNERS / 01</span>
+  </div>
+</div>

@@ -1,5 +1,6 @@
 ---
 import { DETAILS_DATA, type Locale } from '../data/details.data';
+import DtPartnersShowcase from './DtPartnersShowcase.astro';
 
 interface Props {
   locale: Locale;
@@ -40,14 +41,7 @@ const { about } = DETAILS_DATA;
       ))}
     </div>
 
-    <!-- 16 Success Partners Architectural Matrix -->
-    <div class="dt-partners">
-      <p class="dt-partners__title">{about.partnersTitle[locale]}</p>
-      <ul class="dt-partners__grid">
-        {about.partners.map((p) => (
-          <li>{p[locale]}</li>
-        ))}
-      </ul>
-    </div>
+    <!-- 16 Success Partners Architectural Presentation Board -->
+    <DtPartnersShowcase locale={locale} />
   </div>
 </section>
