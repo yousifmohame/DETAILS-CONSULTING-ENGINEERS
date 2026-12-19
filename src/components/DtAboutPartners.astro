@@ -1,0 +1,53 @@
+---
+import { DETAILS_DATA, type Locale } from '../data/details.data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { about } = DETAILS_DATA;
+---
+
+<section class="dt-about" id="about">
+  <div class="dt-wrap">
+    <div class="dt-about__top">
+      <div>
+        <p class="dt-eyebrow">{about.eyebrow[locale]}</p>
+        <h2>{about.title[locale]}</h2>
+      </div>
+      <p style="color: var(--dt-ink-muted)">{about.overview[locale]}</p>
+    </div>
+
+    <div class="dt-about__cards">
+      {about.cards.map((c) => (
+        <article class="dt-vision-card">
+          <span class="dt-vision-card__tag dt-ltr">DETAILS // {c.tag}</span>
+          <h3>{c.title[locale]}</h3>
+          <p>{c.text[locale]}</p>
+        </article>
+      ))}
+    </div>
+
+    <!-- Official Regulatory & Authority Accreditations -->
+    <div class="dt-creds">
+      {about.accreditations.map((ac) => (
+        <div class="dt-cred">
+          <span class="dt-cred__code dt-ltr">{ac.code}</span>
+          <strong>{ac.title[locale]}</strong>
+          <span>{ac.authority[locale]}</span>
+        </div>
+      ))}
+    </div>
+
+    <!-- 16 Success Partners Architectural Matrix -->
+    <div class="dt-partners">
+      <p class="dt-partners__title">{about.partnersTitle[locale]}</p>
+      <ul class="dt-partners__grid">
+        {about.partners.map((p) => (
+          <li>{p[locale]}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

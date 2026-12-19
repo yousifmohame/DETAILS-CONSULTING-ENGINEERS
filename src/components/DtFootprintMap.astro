@@ -1,0 +1,504 @@
+---
+import DtCadFrame from './DtCadFrame.astro';
+import { DETAILS_DATA, type Locale } from '../data/details.data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { footprint } = DETAILS_DATA;
+const hq = footprint.cities.find((c) => c.hq)!;
+const branches = footprint.cities.filter((c) => !c.hq);
+
+// Rich interactive spotlight metadata for Riyadh districts & Kingdom cities
+const districtSpotlights = [
+  {
+    name: { ar: 'حي النخيل', en: 'Al Nakheel' },
+    coords: '24°44\'18"N · 46°39\'12"E',
+    highlight: {
+      ar: 'الأبراج المكتبية الثلاثة (10,700 م²) + فلل سكنية خاصة وتراخيص بلدي',
+      en: 'Three Office Towers (10,700 m²) + Private Residential Villas',
+    },
+    dx: 552,
+    dy: 384,
+  },
+  {
+    name: { ar: 'حي الصحافة', en: 'Al Sahafa' },
+    coords: '24°47\'52"N · 46°38\'40"E',
+    highlight: {
+      ar: 'أبراج إدارية (2,300 م²) + برج تجاري (2,000 م²) + برج سكني متكامل',
+      en: 'Office Towers (2,300 m²), Commercial Tower & Residential Tower',
+    },
+    dx: 562,
+    dy: 372,
+  },
+  {
+    name: { ar: 'حي حطين', en: 'Hittin' },
+    coords: '24°45\'44"N · 46°36\'15"E',
+    highlight: {
+      ar: 'قصر خاص مع استراحة (DT-V-17) — تصميم معماري وداخلي فاخر',
+      en: 'Private Palace & Guest Retreat (DT-V-17) — Architecture & Interiors',
+    },
+    dx: 546,
+    dy: 380,
+  },
+  {
+    name: { ar: 'حي العارض', en: 'Al Arid' },
+    coords: '24°53\'10"N · 46°37\'22"E',
+    highlight: {
+      ar: 'قاعة احتفالات كبرى (7,800 م²) + مجمع عمائر سكنية (1,800 م²)',
+      en: 'Grand Events Hall (7,800 m²) & Residential Complex (1,800 m²)',
+    },
+    dx: 564,
+    dy: 362,
+  },
+  {
+    name: { ar: 'حي النرجس', en: 'Al Narjis' },
+    coords: '24°51\'35"N · 46°41\'10"E',
+    highlight: {
+      ar: 'قصر احتفالات بحي النرجس (7,500 م²) + مشاريع سكنية وتخطيط',
+      en: 'Al Narjis Events Palace (7,500 m²) & Residential Developments',
+    },
+    dx: 572,
+    dy: 366,
+  },
+  {
+    name: { ar: 'حي العقيق', en: 'Al Aqiq' },
+    coords: '24°46\'20"N · 46°37\'50"E',
+    highlight: {
+      ar: 'عمائر سكنية حديثة بحي العقيق (1,100 م²) — تصميم وتراخيص',
+      en: 'Modern Apartment Buildings in Al Aqiq (1,100 m²)',
+    },
+    dx: 556,
+    dy: 378,
+  },
+  {
+    name: { ar: 'حي الرائد', en: 'Al Raed' },
+    coords: '24°42\'50"N · 46°37\'45"E',
+    highlight: {
+      ar: 'مجمع عمائر سكنية متكامل بحي الرائد بمساحة 26,600 م² (DT-A-11)',
+      en: 'Large-Scale Apartment Complex in Al Raed — 26,600 m² (DT-A-11)',
+    },
+    dx: 550,
+    dy: 392,
+  },
+  {
+    name: { ar: 'حي الندى', en: 'Al Nada' },
+    coords: '24°47\'40"N · 46°41\'30"E',
+    highlight: {
+      ar: 'مجمع عمائر سكنية بحي الندى (DT-A-10) — تصميم معماري متكامل',
+      en: 'Residential Apartment Complex in Al Nada (DT-A-10)',
+    },
+    dx: 574,
+    dy: 376,
+  },
+  {
+    name: { ar: 'حي الرمال', en: 'Al Rimal' },
+    coords: '24°50\'12"N · 46°49\'20"E',
+    highlight: {
+      ar: 'تخطيط وتصميم مجمع سكني مغلق بحي الرمال (DT-P-25)',
+      en: 'Gated Residential Community Masterplan in Al Rimal (DT-P-25)',
+    },
+    dx: 588,
+    dy: 382,
+  },
+  {
+    name: { ar: 'حي الملك فهد (المقر)', en: 'King Fahd Dist. (HQ)' },
+    coords: '24°44\'57"N · 46°40\'05"E',
+    highlight: {
+      ar: 'المقر الرئيسي لمكتب ديتيلز للاستشارات الهندسية — شارع الإمام سعود بن عبدالعزيز',
+      en: 'DETAILS Consulting Engineers Headquarters — Imam Saud Ibn Abdulaziz St.',
+    },
+    dx: 565,
+    dy: 392,
+  },
+  {
+    name: { ar: 'حي المرجان', en: 'Al Marjan' },
+    coords: '24°48\'15"N · 46°44\'10"E',
+    highlight: {
+      ar: 'فيلا سكنية خاصة بحي المرجان (DT-V-16) — تصميم معماري وتنفيذي',
+      en: 'Private Residential Villa in Al Marjan (DT-V-16)',
+    },
+    dx: 578,
+    dy: 386,
+  },
+  {
+    name: { ar: 'وسط وشرق الرياض', en: 'Central & East Riyadh' },
+    coords: '24°41\'00"N · 46°45\'30"E',
+    highlight: {
+      ar: '+35 مشروع إشراف هندسي ميداني + تقسيم أراضٍ ومطابقة مباني قائمة',
+      en: '35+ Construction Supervision Projects & Building Regularization Cases',
+    },
+    dx: 576,
+    dy: 398,
+  },
+];
+
+const citySpotlights: Record<string, { coords: string; ar: string; en: string }> = {
+  riyadh: {
+    coords: '24°44\'57"N · 46°40\'05"E',
+    ar: 'المقر الرئيسي · +140 عملاً هندسياً موثقاً عبر 12 حياً في العاصمة الرياض',
+    en: 'Headquarters · 140+ Verified Engineering Works Across 12 Riyadh Districts',
+  },
+  makkah: {
+    coords: '21°25\'21"N · 39°49\'34"E',
+    ar: 'مكة المكرمة · تصاميم معمارية لمبانٍ سكنية وتجارية متوافقة مع الاشتراطات',
+    en: 'Makkah · Residential & Commercial Architectural Design Packages',
+  },
+  jubail: {
+    coords: '27°00\'40"N · 49°39\'29"E',
+    ar: 'الجبيل · تخطيط عمراني لمشروع سكني تجاري بمساحة 352,400 م² (DT-P-26)',
+    en: 'Al Jubail · 352,400 m² Residential & Commercial Urban Masterplan (DT-P-26)',
+  },
+  jeddah: {
+    coords: '21°32\'36"N · 39°10\'22"E',
+    ar: 'جدة · استشارات هندسية ودعم المشاريع المشتركة (Architect of Record)',
+    en: 'Jeddah · Engineering Consultancy & Joint-Venture AoR Support',
+  },
+  khobar: {
+    coords: '26°17\'00"N · 50°11\'00"E',
+    ar: 'المنطقة الشرقية · تخطيط وتطوير مواقع واستشارات هندسية للمطورين',
+    en: 'Eastern Province · Site Planning & Developer Engineering Advisory',
+  },
+  madinah: {
+    coords: '24°28\'00"N · 39°36\'00"E',
+    ar: 'المدينة المنورة · خدمات التصميم المعماري ومواءمة كود البناء السعودي',
+    en: 'Madinah · Architectural Design & Saudi Building Code Alignment',
+  },
+  buraidah: {
+    coords: '26°20\'00"N · 43°58\'00"E',
+    ar: 'القصيم · استشارات هندسية وتراخيص ومخططات معتمدة',
+    en: 'Qassim · Engineering Design & Certified Permit Packages',
+  },
+  abha: {
+    coords: '18°13\'00"N · 42°30\'00"E',
+    ar: 'أبها وعسير · دراسات معمارية واستشارات مشاريع مشتركة',
+    en: 'Abha · Architectural Studies & Engineering Support',
+  },
+  tabuk: {
+    coords: '28°23\'00"N · 36°34\'00"E',
+    ar: 'تبوك وشمال المملكة · مواءمة الاشتراطات وقيادة الاعتماد للمشاريع',
+    en: 'Tabuk · Code Compliance & Permit Leadership',
+  },
+};
+
+const mapInteractivePayload = JSON.stringify({
+  districts: districtSpotlights.map((d) => ({
+    title: d.name[locale],
+    coords: d.coords,
+    desc: d.highlight[locale],
+    cx: d.dx,
+    cy: d.dy,
+  })),
+  cities: footprint.cities.map((c) => ({
+    id: c.id,
+    title: c.name[locale],
+    coords: citySpotlights[c.id]?.coords || '24°44\'57"N · 46°40\'05"E',
+    desc: citySpotlights[c.id]?.[locale] || '',
+    cx: c.cx,
+    cy: c.cy,
+  })),
+});
+---
+
+<section class="dt-footprint" id="footprint">
+  <DtCadFrame sheetCode="DT-GEO-140" fade={true} />
+
+  <div class="dt-wrap dt-footprint__grid">
+    <div>
+      <p class="dt-eyebrow">{footprint.eyebrow[locale]}</p>
+      <h2>{footprint.title[locale]}</h2>
+      <p class="dt-footprint__desc">{footprint.desc[locale]}</p>
+
+      <p class="dt-districts-label">
+        {locale === 'ar'
+          ? 'انقر أو مرّر على أي حي في الرياض لاستعراض أعمالنا على الخريطة (+140 عملاً):'
+          : 'Hover or click any Riyadh district to spotlight works on the radar map (140+):'}
+      </p>
+      <ul class="dt-districts" id="dt-district-pills">
+        {districtSpotlights.map((d, idx) => (
+          <li>
+            <button
+              type="button"
+              class="dt-district-btn"
+              data-district-idx={idx}
+              data-active={idx === 0 ? '' : undefined}
+            >
+              <span class="dt-district-btn__dot"></span>
+              <span>{d.name[locale]}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Animated & Interactive Petroleum-Navy Geodetic Radar Kingdom SVG Map -->
+    <div class="dt-map-box" id="dt-animated-map-box">
+      <div class="dt-map-box__head">
+        <span id="dt-map-coords">RIYADH HQ · 24°44'57"N 46°40'05"E</span>
+        <span class="dt-map-live-indicator">
+          <i class="dt-live-dot"></i>
+          LIVE CAD TELEMETRY · 140+ WORKS
+        </span>
+      </div>
+
+      <svg
+        class="dt-ksa-svg"
+        id="dt-ksa-svg"
+        viewBox="0 0 1000 831"
+        role="img"
+        aria-label={locale === 'ar' ? 'خريطة تفاعلية متحركة لنطاق مشاريع ديتيلز في الرياض والمملكة' : 'Animated interactive SVG map of DETAILS engineering footprint'}
+      >
+        <defs>
+          <pattern id="dt-navy-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(205,176,122,0.11)" stroke-width="1" />
+          </pattern>
+
+          <pattern
+            id="dt-ksa-hatch"
+            width="18"
+            height="18"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line x1="0" y1="0" x2="0" y2="18" stroke="rgba(205,176,122,0.14)" stroke-width="1" />
+          </pattern>
+
+          <radialGradient id="dt-radar-cone" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#CDB07A" stop-opacity="0.34" />
+            <stop offset="70%" stop-color="#CDB07A" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="#CDB07A" stop-opacity="0" />
+          </radialGradient>
+
+          <filter id="dt-gold-glow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Background Technical Grid -->
+        <rect width="1000" height="831" fill="url(#dt-navy-grid)" />
+
+        <!-- Hatched Interior Fill of Saudi Arabia (fades in after border self-draws) -->
+        <path
+          class="dt-svg-ksa-fill"
+          d="M0.0 147.7 L7.2 203.1 L33.7 250.6 L55.4 292.8 L89.2 361.4 L113.3 398.4 L149.9 425.3 L190.4 488.0 L197.6 562.4 L200.0 609.4 L253.0 646.3 L294.0 687.0 L330.1 736.0 L360.0 800.4 L378.3 831.0 L397.6 778.2 L465.1 778.2 L542.2 783.5 L609.6 794.1 L677.1 736.0 L821.7 693.8 L975.9 641.1 L1000.0 535.5 L975.9 498.6 L850.6 424.7 L802.4 424.7 L788.0 398.4 L763.9 390.4 L754.2 345.6 L742.2 321.8 L740.7 288.6 L706.0 266.4 L667.5 213.7 L650.6 189.9 L614.5 189.9 L575.9 160.9 L551.8 160.9 L469.9 155.6 L339.8 55.4 L262.7 13.2 L204.8 0.0 L127.7 50.1 L98.8 87.1 L60.2 134.5 Z"
+          fill="url(#dt-ksa-hatch)"
+        />
+
+        <!-- Self-Drawing CAD Pen-Plotter Kingdom Outline -->
+        <path
+          class="dt-svg-ksa-stroke"
+          pathLength="1000"
+          d="M0.0 147.7 L7.2 203.1 L33.7 250.6 L55.4 292.8 L89.2 361.4 L113.3 398.4 L149.9 425.3 L190.4 488.0 L197.6 562.4 L200.0 609.4 L253.0 646.3 L294.0 687.0 L330.1 736.0 L360.0 800.4 L378.3 831.0 L397.6 778.2 L465.1 778.2 L542.2 783.5 L609.6 794.1 L677.1 736.0 L821.7 693.8 L975.9 641.1 L1000.0 535.5 L975.9 498.6 L850.6 424.7 L802.4 424.7 L788.0 398.4 L763.9 390.4 L754.2 345.6 L742.2 321.8 L740.7 288.6 L706.0 266.4 L667.5 213.7 L650.6 189.9 L614.5 189.9 L575.9 160.9 L551.8 160.9 L469.9 155.6 L339.8 55.4 L262.7 13.2 L204.8 0.0 L127.7 50.1 L98.8 87.1 L60.2 134.5 Z"
+          fill="rgba(20, 49, 64, 0.48)"
+          stroke="#CDB07A"
+          stroke-width="2.2"
+          stroke-linejoin="round"
+        />
+
+        <!-- Geodetic Crosshairs Centered on Active Spotlight -->
+        <line
+          id="dt-svg-cross-h"
+          x1="0"
+          y1={hq.cy}
+          x2="1000"
+          y2={hq.cy}
+          stroke="rgba(205,176,122,0.24)"
+          stroke-width="1"
+          stroke-dasharray="8 6"
+        />
+        <line
+          id="dt-svg-cross-v"
+          x1={hq.cx}
+          y1="0"
+          x2={hq.cx}
+          y2="831"
+          stroke="rgba(205,176,122,0.24)"
+          stroke-width="1"
+          stroke-dasharray="8 6"
+        />
+
+        <!-- Rotating 360° CAD Geodetic Radar Sweep Centered on Riyadh HQ -->
+        <g class="dt-svg-radar-rotor" style={`transform-origin: ${hq.cx}px ${hq.cy}px`}>
+          <circle
+            cx={hq.cx}
+            cy={hq.cy}
+            r="128"
+            fill="none"
+            stroke="rgba(205,176,122,0.26)"
+            stroke-width="1.2"
+            stroke-dasharray="14 8 3 8"
+          />
+          <path
+            d={`M ${hq.cx} ${hq.cy} L ${hq.cx + 128} ${hq.cy} A 128 128 0 0 0 ${hq.cx + 90} ${hq.cy - 90} Z`}
+            fill="url(#dt-radar-cone)"
+          />
+        </g>
+
+        <!-- Curved Geodetic Engineering Corridors + Traveling Signal Pulses -->
+        {branches.map((c, i) => {
+          const midX = ((hq.cx + c.cx) / 2).toFixed(1);
+          const midY = (Math.min(hq.cy, c.cy) - 38).toFixed(1);
+          const pathD = `M ${hq.cx} ${hq.cy} Q ${midX} ${midY} ${c.cx} ${c.cy}`;
+          const dur = `${3.2 + (i % 4) * 0.65}s`;
+          return (
+            <g>
+              <path
+                id={`dt-arc-${c.id}`}
+                d={pathD}
+                fill="none"
+                stroke="#CDB07A"
+                stroke-opacity="0.34"
+                stroke-width="1.5"
+                stroke-dasharray="6 6"
+                class="dt-svg-corridor"
+              />
+              <circle r="3.5" fill="#FFE2A8" filter="url(#dt-gold-glow)">
+                <animateMotion dur={dur} repeatCount="indefinite" path={pathD} />
+              </circle>
+            </g>
+          );
+        })}
+
+        <!-- Expanding Sonar Pulse Waves on Riyadh HQ -->
+        <circle cx={hq.cx} cy={hq.cy} r="18" class="dt-svg-sonar dt-svg-sonar--1" />
+        <circle cx={hq.cx} cy={hq.cy} r="18" class="dt-svg-sonar dt-svg-sonar--2" />
+
+        <!-- Interactive Branch City Nodes -->
+        {branches.map((c) => (
+          <g class="dt-svg-city-node" data-city-id={c.id} tabindex="0" role="button" aria-label={c.name[locale]}>
+            <circle cx={c.cx} cy={c.cy} r="18" fill="transparent" />
+            <circle
+              cx={c.cx}
+              cy={c.cy}
+              r="7.5"
+              fill="#F6F2E8"
+              stroke="#102835"
+              stroke-width="2.2"
+              class="dt-svg-city-dot"
+            />
+            <circle
+              cx={c.cx}
+              cy={c.cy}
+              r="13"
+              fill="none"
+              stroke="#CDB07A"
+              stroke-opacity="0.45"
+              stroke-width="1"
+              class="dt-svg-city-ring"
+            />
+          </g>
+        ))}
+
+        <!-- Riyadh HQ Master Gold Beacon -->
+        <g class="dt-svg-city-node" data-city-id="riyadh" tabindex="0" role="button" aria-label={hq.name[locale]}>
+          <circle cx={hq.cx} cy={hq.cy} r="28" fill="transparent" />
+          <circle
+            cx={hq.cx}
+            cy={hq.cy}
+            r="13"
+            fill="#CDB07A"
+            stroke="#0B1D27"
+            stroke-width="3"
+            filter="url(#dt-gold-glow)"
+          />
+        </g>
+
+        <!-- Dynamic Active Target Reticle (moves smoothly when clicking districts or cities!) -->
+        <g id="dt-svg-target-reticle" transform={`translate(${districtSpotlights[0].dx}, ${districtSpotlights[0].dy})`}>
+          <circle r="22" fill="none" stroke="#FFE2A8" stroke-width="1.5" stroke-dasharray="6 4" class="dt-reticle-spin" />
+          <line x1="-28" y1="0" x2="-14" y2="0" stroke="#FFE2A8" stroke-width="1.5" />
+          <line x1="14" y1="0" x2="28" y2="0" stroke="#FFE2A8" stroke-width="1.5" />
+          <line x1="0" y1="-28" x2="0" y2="-14" stroke="#FFE2A8" stroke-width="1.5" />
+          <line x1="0" y1="14" x2="0" y2="28" stroke="#FFE2A8" stroke-width="1.5" />
+        </g>
+      </svg>
+
+      <!-- Live Interactive Engineering Telemetry Spotlight Card -->
+      <div class="dt-map-hud" id="dt-map-hud">
+        <div class="dt-map-hud__top">
+          <strong id="dt-hud-title">{districtSpotlights[0].name[locale]}</strong>
+          <span class="dt-ltr dt-mono" id="dt-hud-coords">{districtSpotlights[0].coords}</span>
+        </div>
+        <p id="dt-hud-desc">{districtSpotlights[0].highlight[locale]}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ mapInteractivePayload }}>
+  (() => {
+    const data = JSON.parse(mapInteractivePayload);
+    const mapBox = document.getElementById('dt-animated-map-box');
+    const reticle = document.getElementById('dt-svg-target-reticle');
+    const crossH = document.getElementById('dt-svg-cross-h');
+    const crossV = document.getElementById('dt-svg-cross-v');
+    const hudTitle = document.getElementById('dt-hud-title');
+    const hudCoords = document.getElementById('dt-hud-coords');
+    const hudDesc = document.getElementById('dt-hud-desc');
+    const topCoords = document.getElementById('dt-map-coords');
+    const districtBtns = document.querySelectorAll('[data-district-idx]');
+    const cityNodes = document.querySelectorAll('[data-city-id]');
+    if (!mapBox) return;
+
+    // Trigger self-drawing Kingdom CAD outline animation on scroll into view
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          mapBox.setAttribute('data-drawn', '');
+          io.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(mapBox);
+
+    const focusPoint = (item) => {
+      if (!item) return;
+      if (hudTitle) hudTitle.textContent = item.title;
+      if (hudCoords) hudCoords.textContent = item.coords;
+      if (hudDesc) hudDesc.textContent = item.desc;
+      if (topCoords) topCoords.textContent = `${item.coords}`;
+      if (reticle) {
+        reticle.setAttribute('transform', `translate(${item.cx}, ${item.cy})`);
+      }
+      if (crossH) {
+        crossH.setAttribute('y1', String(item.cy));
+        crossH.setAttribute('y2', String(item.cy));
+      }
+      if (crossV) {
+        crossV.setAttribute('x1', String(item.cx));
+        crossV.setAttribute('x2', String(item.cx));
+      }
+    };
+
+    districtBtns.forEach((btn) => {
+      const activate = () => {
+        const idx = Number(btn.getAttribute('data-district-idx') || 0);
+        districtBtns.forEach((b) => b.removeAttribute('data-active'));
+        btn.setAttribute('data-active', '');
+        focusPoint(data.districts[idx]);
+      };
+      btn.addEventListener('click', activate);
+      btn.addEventListener('mouseenter', activate);
+    });
+
+    cityNodes.forEach((node) => {
+      const activate = () => {
+        const cid = node.getAttribute('data-city-id');
+        const found = data.cities.find((c) => c.id === cid);
+        if (!found) return;
+        districtBtns.forEach((b) => b.removeAttribute('data-active'));
+        focusPoint(found);
+      };
+      node.addEventListener('click', activate);
+      node.addEventListener('mouseenter', activate);
+      node.addEventListener('focus', activate);
+    });
+  })();
+</script>

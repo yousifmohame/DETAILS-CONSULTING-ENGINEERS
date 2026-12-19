@@ -1,0 +1,15 @@
+{
+  "name": "details-consulting-engineers-web",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "DETAILS Consulting Engineers — ديتيلز للاستشارات الهندسية (Riyadh, Saudi Arabia)",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.5.0"
+  }
+}

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DtHeader from './DtHeader.astro';
+import DtHero from './DtHero.astro';
+import DtServicesAnatomy from './DtServicesAnatomy.astro';
+import DtProcess from './DtProcess.astro';
+import DtPortfolio from './DtPortfolio.astro';
+import DtAboutPartners from './DtAboutPartners.astro';
+import DtFootprintMap from './DtFootprintMap.astro';
+import DtContactFooter from './DtContactFooter.astro';
+import type { Locale } from '../data/details.data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout locale={locale}>
+  <DtHeader locale={locale} />
+  <main>
+    <DtHero locale={locale} />
+    <DtServicesAnatomy locale={locale} />
+    <DtProcess locale={locale} />
+    <DtPortfolio locale={locale} />
+    <DtAboutPartners locale={locale} />
+    <DtFootprintMap locale={locale} />
+  </main>
+  <DtContactFooter locale={locale} />
+</BaseLayout>

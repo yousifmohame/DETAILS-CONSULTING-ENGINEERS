@@ -1,0 +1,50 @@
+---
+interface Props {
+  sheetCode?: string;
+  fade?: boolean;
+}
+
+const { sheetCode = 'DT-ARC-01', fade = false } = Astro.props;
+---
+
+<div class:list={['dt-cad', fade && 'dt-cad--fade']} aria-hidden="true">
+  <div class="dt-cad__paper"></div>
+  <div class="dt-cad__margin"></div>
+
+  <!-- Vertical Architectural Elevation Datum Ruler -->
+  <div class="dt-cad__elevations">
+    <div class="dt-cad__elev">EL +48.50m · CROWN</div>
+    <div class="dt-cad__elev">EL +32.00m · TYPICAL</div>
+    <div class="dt-cad__elev">EL +16.00m · PODIUM</div>
+    <div class="dt-cad__elev">EL ±00.00m · DATUM</div>
+  </div>
+
+  <!-- Animated Geodetic North Compass Rose & Riyadh Coordinates -->
+  <div class="dt-cad__compass">
+    <span>24°44'57"N · 46°40'05"E · RIYADH</span>
+    <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1">
+      <circle
+        cx="22"
+        cy="22"
+        r="19"
+        stroke-dasharray="4 3 1 3"
+        class="dt-compass-vernier"
+      />
+      <circle cx="22" cy="22" r="11" stroke-opacity="0.7" />
+      <line x1="22" y1="2" x2="22" y2="42" stroke-opacity="0.55" />
+      <line x1="2" y1="22" x2="42" y2="22" stroke-opacity="0.55" />
+      <g class="dt-compass-needle">
+        <polygon points="22,5 25,16 22,13.5 19,16" fill="#A88242" stroke="none" />
+        <circle cx="22" cy="22" r="2" fill="#A88242" stroke="none" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Signature DETAILS Engineering Stamp Strip -->
+  <div class="dt-cad__stamp">
+    <span><strong>DETAILS</strong> CONSULTING ENGINEERS</span>
+    <span>SHEET <strong>{sheetCode}</strong></span>
+    <span>SBC 201 · BALADY</span>
+    <span>RYD-12274</span>
+  </div>
+</div>

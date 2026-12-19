@@ -1,0 +1,96 @@
+---
+import { DETAILS_DATA, type Locale } from '../data/details.data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const switchHref = locale === 'ar' ? '/en/' : '/';
+const switchLabel = locale === 'ar' ? 'EN' : 'عربي';
+const homeHref = locale === 'ar' ? '/' : '/en/';
+---
+
+<header class="dt-header" id="dt-header">
+  <div class="dt-wrap dt-header__in">
+    <a href={homeHref} class="dt-brand" aria-label={DETAILS_DATA.brand.name[locale]}>
+      <img
+        src={DETAILS_DATA.brand.logoMark}
+        alt={DETAILS_DATA.brand.shortName[locale]}
+        width="32"
+        height="56"
+        class="dt-brand__logo"
+      />
+      <div class="dt-brand__text">
+        <span class="dt-brand__ar">{DETAILS_DATA.brand.name[locale]}</span>
+        <span class="dt-brand__en dt-ltr">{DETAILS_DATA.brand.wordmark}</span>
+      </div>
+    </a>
+
+    <nav aria-label={locale === 'ar' ? 'التنقل الرئيسي' : 'Main Navigation'}>
+      <ul class="dt-nav">
+        {DETAILS_DATA.nav.map((item) => (
+          <li>
+            <a href={item.href[locale]} class="dt-nav__link">{item.label[locale]}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="dt-header__actions">
+      <a href={switchHref} class="dt-lang-pill dt-ltr">{switchLabel}</a>
+      <a href="#contact" class="dt-btn dt-btn--navy dt-header__cta">
+        {DETAILS_DATA.hero.primaryCta[locale]}
+      </a>
+      <button
+        type="button"
+        class="dt-burger"
+        id="dt-burger"
+        aria-expanded="false"
+        aria-label={locale === 'ar' ? 'القائمة' : 'Menu'}
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="dt-mobile-drawer" id="dt-drawer">
+    <ul>
+      {DETAILS_DATA.nav.map((item) => (
+        <li>
+          <a href={item.href[locale]}>{item.label[locale]}</a>
+        </li>
+      ))}
+    </ul>
+    <a href="#contact" class="dt-btn dt-btn--gold">
+      {DETAILS_DATA.hero.primaryCta[locale]}
+    </a>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const head = document.getElementById('dt-header');
+    const burger = document.getElementById('dt-burger');
+    const drawer = document.getElementById('dt-drawer');
+    if (!head) return;
+
+    const onScroll = () => {
+      if (window.scrollY > 28) head.setAttribute('data-scrolled', '');
+      else head.removeAttribute('data-scrolled');
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    burger?.addEventListener('click', () => {
+      const open = drawer?.hasAttribute('data-open');
+      if (open) drawer?.removeAttribute('data-open');
+      else drawer?.setAttribute('data-open', '');
+    });
+    drawer?.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => drawer.removeAttribute('data-open'));
+    });
+  })();
+</script>

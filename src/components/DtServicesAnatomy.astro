@@ -1,0 +1,262 @@
+---
+import DtCadFrame from './DtCadFrame.astro';
+import { DETAILS_DATA, type Locale } from '../data/details.data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { servicesAnatomy } = DETAILS_DATA;
+const firstGroup = servicesAnatomy.groups[0];
+
+const groupsPayload = JSON.stringify(
+  servicesAnatomy.groups.map((g) => ({
+    code: g.code,
+    image: g.viewportImage,
+    caption: g.viewportCaption[locale],
+    nodes: g.nodes.map((n) => ({
+      x: n.x,
+      y: n.y,
+      tagX: n.tagX,
+      tagY: n.tagY,
+      code: n.code,
+      label: n.label[locale],
+    })),
+  }))
+);
+---
+
+<section class="dt-anatomy" id="services">
+  <DtCadFrame sheetCode="DT-SYS-15" fade={true} />
+
+  <div class="dt-wrap">
+    <div class="dt-sec-head">
+      <p class="dt-eyebrow">{servicesAnatomy.eyebrow[locale]}</p>
+      <h2>{servicesAnatomy.title[locale]}</h2>
+      <p>{servicesAnatomy.subtitle[locale]}</p>
+    </div>
+
+    <div class="dt-workbench">
+      <!-- Interactive Half-CAD / Half-Photorealistic Dissection Stage + Animated SVG Nodes -->
+      <div class="dt-dissect">
+        <div class="dt-dissect__stage" id="dt-dissect-stage" style="--split: 48%" data-callouts-live>
+          <div class="dt-dissect__mode-tags">
+            <span>CAD WIREFRAME</span>
+            <span>3D BUILT REALITY</span>
+          </div>
+
+          <img
+            src={firstGroup.viewportImage}
+            alt={firstGroup.viewportCaption[locale]}
+            width="1200"
+            height="825"
+            loading="lazy"
+            decoding="async"
+            class="dt-dissect__img-photo"
+            id="dt-dissect-photo"
+          />
+
+          <div class="dt-dissect__img-cad-wrap" aria-hidden="true">
+            <img
+              src={firstGroup.viewportImage}
+              alt=""
+              width="1200"
+              height="825"
+              loading="lazy"
+              decoding="async"
+              class="dt-dissect__img-cad"
+              id="dt-dissect-cad"
+            />
+          </div>
+
+          <!-- Self-Drawing SVG Callout Leader Lines + Animated Target Rings -->
+          <svg
+            class="dt-dissect__svg"
+            id="dt-dissect-svg"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {firstGroup.nodes.map((n, i) => {
+              const midX = ((n.x + n.tagX) / 2).toFixed(1);
+              return (
+                <polyline
+                  pathLength="100"
+                  class="dt-leader-draw"
+                  style={`animation-delay: ${i * 0.14}s`}
+                  points={`${n.x},${n.y} ${midX},${n.tagY} ${n.tagX},${n.tagY}`}
+                />
+              );
+            })}
+          </svg>
+
+          <!-- Animated Pulsing Pins & Technical Callout Badges -->
+          <div id="dt-dissect-overlays" aria-hidden="true">
+            {firstGroup.nodes.map((n, i) => (
+              <>
+                <div class="dt-dissect__pin" style={`left:${n.x}%; top:${n.y}%; animation-delay:${i * 0.25}s`}>
+                  <span class="dt-dissect__pin-wave"></span>
+                </div>
+                <div class="dt-dissect__tag" style={`left:${n.tagX}%; top:${n.tagY}%; animation-delay:${0.18 + i * 0.14}s`}>
+                  <b class="dt-ltr">{n.code}</b>
+                  <span>{n.label[locale]}</span>
+                </div>
+              </>
+            ))}
+          </div>
+
+          <!-- Draggable CAD / 3D Section Handle -->
+          <div class="dt-dissect__divider" aria-hidden="true">
+            <span class="dt-dissect__knob">◄ CAD | 3D ►</span>
+          </div>
+
+          <input
+            type="range"
+            min="8"
+            max="92"
+            value="48"
+            class="dt-dissect__range"
+            id="dt-dissect-range"
+            aria-label={locale === 'ar' ? 'تحريك خط الفصل بين المخطط CAD والرندر 3D' : 'Slide between CAD wireframe and 3D render'}
+          />
+        </div>
+
+        <div class="dt-dissect__foot">
+          <span id="dt-dissect-caption">{firstGroup.viewportCaption[locale]}</span>
+          <span class="dt-ltr" id="dt-dissect-code">{firstGroup.code}</span>
+        </div>
+      </div>
+
+      <!-- 5 Engineering Pillars Accordion with Animated Architectural SVG Icons -->
+      <div class="dt-pillars" id="dt-pillars">
+        {servicesAnatomy.groups.map((grp, idx) => (
+          <article class="dt-pillar" data-pillar-idx={idx} data-open={idx === 0 ? '' : undefined}>
+            <button
+              type="button"
+              class="dt-pillar__btn"
+              aria-expanded={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="dt-pillar__svg-icon" aria-hidden="true">
+                {idx === 0 && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 21h18M5 21V8l7-4 7 4v13" pathLength="100" class="dt-pillar-stroke" />
+                    <path d="M9 21v-6h6v6M9 11h6" pathLength="100" class="dt-pillar-stroke" />
+                  </svg>
+                )}
+                {idx === 1 && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M6 3h9l4 4v14H6z" pathLength="100" class="dt-pillar-stroke" />
+                    <path d="M9.5 13l2 2 4-4.5" pathLength="100" class="dt-pillar-stroke" />
+                  </svg>
+                )}
+                {idx === 2 && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="4" y="4" width="16" height="16" pathLength="100" class="dt-pillar-stroke" />
+                    <path d="M4 12h16M12 4v16" pathLength="100" class="dt-pillar-stroke" />
+                  </svg>
+                )}
+                {idx === 3 && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="8.5" pathLength="100" class="dt-pillar-stroke" />
+                    <path d="M3.5 12h17M12 3.5c2.5 2.4 2.5 14.6 0 17M12 3.5c-2.5 2.4-2.5 14.6 0 17" pathLength="100" class="dt-pillar-stroke" />
+                  </svg>
+                )}
+                {idx === 4 && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 3v4M5 21l7-14 7 14M7.5 16h9" pathLength="100" class="dt-pillar-stroke" />
+                  </svg>
+                )}
+              </span>
+              <span class="dt-pillar__code dt-ltr">{grp.code}</span>
+              <span class="dt-pillar__title">{grp.title[locale]}</span>
+              <span class="dt-pillar__toggle-icon" aria-hidden="true">
+                {idx === 0 ? '−' : '+'}
+              </span>
+            </button>
+
+            <div class="dt-pillar__body">
+              <p class="dt-pillar__summary">{grp.summary[locale]}</p>
+              <ul class="dt-subservices">
+                {grp.services.map((srv) => (
+                  <li>
+                    <strong>{srv.title[locale]}</strong>
+                    <span>{srv.desc[locale]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ groupsPayload }}>
+  (() => {
+    const groups = JSON.parse(groupsPayload);
+    const stage = document.getElementById('dt-dissect-stage');
+    const range = document.getElementById('dt-dissect-range');
+    const photo = document.getElementById('dt-dissect-photo');
+    const cad = document.getElementById('dt-dissect-cad');
+    const svg = document.getElementById('dt-dissect-svg');
+    const overlays = document.getElementById('dt-dissect-overlays');
+    const caption = document.getElementById('dt-dissect-caption');
+    const codeBadge = document.getElementById('dt-dissect-code');
+    const pillars = document.querySelectorAll('[data-pillar-idx]');
+    if (!stage || !range) return;
+
+    range.addEventListener('input', () => {
+      stage.style.setProperty('--split', `${range.value}%`);
+    });
+
+    const renderNodes = (g) => {
+      if (!svg || !overlays) return;
+      svg.innerHTML = g.nodes
+        .map((n, i) => {
+          const midX = ((n.x + n.tagX) / 2).toFixed(1);
+          return `<polyline pathLength="100" class="dt-leader-draw" style="animation-delay:${i * 0.14}s" points="${n.x},${n.y} ${midX},${n.tagY} ${n.tagX},${n.tagY}" />`;
+        })
+        .join('');
+
+      overlays.innerHTML = g.nodes
+        .map(
+          (n, i) =>
+            `<div class="dt-dissect__pin" style="left:${n.x}%;top:${n.y}%;animation-delay:${i * 0.25}s"><span class="dt-dissect__pin-wave"></span></div>` +
+            `<div class="dt-dissect__tag" style="left:${n.tagX}%;top:${n.tagY}%;animation-delay:${0.18 + i * 0.14}s"><b class="dt-ltr">${n.code}</b><span>${n.label}</span></div>`
+        )
+        .join('');
+    };
+
+    pillars.forEach((el) => {
+      const btn = el.querySelector('.dt-pillar__btn');
+      btn?.addEventListener('click', () => {
+        const idx = Number(el.getAttribute('data-pillar-idx') || 0);
+        const g = groups[idx];
+        if (!g) return;
+
+        pillars.forEach((p) => {
+          p.removeAttribute('data-open');
+          p.querySelector('.dt-pillar__btn')?.setAttribute('aria-expanded', 'false');
+          const ic = p.querySelector('.dt-pillar__toggle-icon');
+          if (ic) ic.textContent = '+';
+        });
+
+        el.setAttribute('data-open', '');
+        btn.setAttribute('aria-expanded', 'true');
+        const icon = el.querySelector('.dt-pillar__toggle-icon');
+        if (icon) icon.textContent = '−';
+
+        if (photo) {
+          photo.src = g.image;
+          photo.alt = g.caption;
+        }
+        if (cad) cad.src = g.image;
+        if (caption) caption.textContent = g.caption;
+        if (codeBadge) codeBadge.textContent = g.code;
+        renderNodes(g);
+      });
+    });
+  })();
+</script>

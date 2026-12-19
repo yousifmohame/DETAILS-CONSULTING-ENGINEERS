@@ -1,0 +1,86 @@
+---
+import { DETAILS_DATA, type Locale } from '../data/details.data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { portfolio } = DETAILS_DATA;
+---
+
+<section class="dt-portfolio" id="projects">
+  <div class="dt-wrap">
+    <div class="dt-portfolio__head">
+      <div>
+        <p class="dt-eyebrow dt-eyebrow--light">{portfolio.eyebrow[locale]}</p>
+        <h2>{portfolio.title[locale]}</h2>
+      </div>
+
+      <div class="dt-filters" role="tablist" aria-label={locale === 'ar' ? 'تصنيف المشاريع' : 'Filter projects'}>
+        {portfolio.filters.map((f, idx) => (
+          <button
+            type="button"
+            class="dt-filter-btn"
+            data-filter={f.id}
+            data-active={idx === 0 ? '' : undefined}
+          >
+            {f.label[locale]}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="dt-proj-grid" id="dt-proj-grid">
+      {portfolio.items.map((item) => (
+        <article
+          class="dt-proj-card"
+          data-cat={item.category}
+          data-featured={item.featured ? 'true' : undefined}
+        >
+          <div class="dt-proj-card__media">
+            <img
+              src={item.image}
+              alt={item.title[locale]}
+              width="1200"
+              height="750"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="dt-proj-card__code dt-ltr">{item.code}</span>
+          </div>
+          <div class="dt-proj-card__body">
+            <div>
+              <span class="dt-proj-card__cat">{item.categoryLabel[locale]}</span>
+              <h3 class="dt-proj-card__title">{item.title[locale]}</h3>
+            </div>
+            <div class="dt-proj-card__meta">
+              <div>{item.location[locale]}</div>
+              <div style="font-variant-numeric: tabular-nums; color: var(--dt-gold-bright)">{item.area[locale]}</div>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const btns = document.querySelectorAll('[data-filter]');
+    const cards = document.querySelectorAll('.dt-proj-card');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-filter') || 'all';
+        btns.forEach((b) => b.removeAttribute('data-active'));
+        btn.setAttribute('data-active', '');
+
+        cards.forEach((c) => {
+          const match = cat === 'all' || c.getAttribute('data-cat') === cat;
+          if (match) c.removeAttribute('hidden');
+          else c.setAttribute('hidden', '');
+        });
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,227 @@
+---
+import DtCadFrame from './DtCadFrame.astro';
+import { DETAILS_DATA, type Locale } from '../data/details.data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { hero, brand } = DETAILS_DATA;
+const firstModel = hero.models[0];
+const waHref = `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(hero.whatsappPrefill[locale])}`;
+const modelsPayload = JSON.stringify(
+  hero.models.map((m) => ({
+    id: m.id,
+    code: m.code,
+    title: m.title[locale],
+    meta: `${m.district[locale]} · ${m.area[locale]} · ${m.scope[locale]}`,
+    elevationMax: m.elevationMax,
+    image: m.image,
+  }))
+);
+---
+
+<section class="dt-hero">
+  <DtCadFrame sheetCode="DT-ARC-01" />
+
+  <div class="dt-wrap dt-hero__grid">
+    <div class="dt-hero__copy">
+      <p class="dt-eyebrow">{hero.eyebrow[locale]}</p>
+      <h1 class="dt-hero__title">
+        {hero.headline[locale]}<span class="dt-gold-dot">.</span>
+      </h1>
+      <p class="dt-hero__lead">{hero.subheadline[locale]}</p>
+
+      <div class="dt-hero__ctas">
+        <a href="#contact" class="dt-btn dt-btn--navy">
+          {hero.primaryCta[locale]}
+          <span class="dt-arrow" aria-hidden="true">←</span>
+        </a>
+        <a href="#projects" class="dt-btn dt-btn--outline">
+          {hero.secondaryCta[locale]}
+        </a>
+        <a href={waHref} target="_blank" rel="noopener" class="dt-btn dt-btn--outline">
+          {locale === 'ar' ? 'واتساب مباشر' : 'WhatsApp'}
+        </a>
+      </div>
+
+      <!-- Framed 4-Metric Verified Ledger with Self-Drawing SVG Arcs & Count-Up -->
+      <div class="dt-metrics" id="dt-hero-metrics" aria-label={locale === 'ar' ? 'إنجازات ديتيلز في أرقام' : 'DETAILS in numbers'}>
+        {hero.metrics.map((m, idx) => (
+          <div class="dt-metric">
+            <svg class="dt-metric__arc" viewBox="0 0 28 28" aria-hidden="true">
+              <circle cx="14" cy="14" r="11" fill="none" stroke="rgba(16,40,53,0.1)" stroke-width="1.5" />
+              <circle
+                cx="14"
+                cy="14"
+                r="11"
+                fill="none"
+                stroke="#A88242"
+                stroke-width="1.8"
+                pathLength="100"
+                stroke-dasharray="100"
+                stroke-dashoffset={100 - (78 - idx * 11)}
+                class="dt-metric__arc-fill"
+              />
+            </svg>
+            <span class="dt-metric__num dt-ltr" data-count-to={m.num}>{m.num}</span>
+            <span class="dt-metric__label">{m.label[locale]}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- DETAILS Architectural Construction Viewport (Auto-builds on page entry!) -->
+    <div class="dt-stage">
+      <div class="dt-viewport" id="dt-hero-viewport" data-building>
+        <div class="dt-viewport__hud-top">
+          <span class="dt-viewport__badge" id="dt-vp-code">{firstModel.code} · SBC 201</span>
+          <span class="dt-viewport__elev-tag" id="dt-vp-elev">MAX EL {firstModel.elevationMax}</span>
+        </div>
+
+        <!-- Layer 1: Petroleum-Navy CAD Blueprint Wireframe extracted from DETAILS's real tower -->
+        <img
+          src={firstModel.image}
+          alt=""
+          width="1200"
+          height="1320"
+          decoding="async"
+          aria-hidden="true"
+          class="dt-viewport__cad"
+          id="dt-vp-cad"
+        />
+
+        <!-- Layer 2: Real Photorealistic V-Ray Render materializing upward -->
+        <img
+          src={firstModel.image}
+          alt={firstModel.title[locale]}
+          width="1200"
+          height="1320"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="dt-viewport__photo"
+          id="dt-vp-photo"
+        />
+
+        <!-- Glowing Gold Laser Elevation Sweep Line -->
+        <div class="dt-viewport__laser" aria-hidden="true">
+          <span>CAD → REALITY BUILD</span>
+        </div>
+
+        <div class="dt-viewport__caption-bar">
+          <div>
+            <strong class="dt-viewport__proj-title" id="dt-vp-title">
+              {firstModel.title[locale]}
+            </strong>
+            <span class="dt-viewport__proj-meta" id="dt-vp-meta">
+              {firstModel.district[locale]} · {firstModel.area[locale]} · {firstModel.scope[locale]}
+            </span>
+          </div>
+          <button type="button" class="dt-viewport__replay" id="dt-vp-replay">
+            {locale === 'ar' ? 'إعادة البناء ↻' : 'Rebuild ↻'}
+          </button>
+        </div>
+      </div>
+
+      <!-- Switch between 3 Real DETAILS Flagship Landmarks -->
+      <div class="dt-switcher" role="tablist" aria-label={locale === 'ar' ? 'نماذج مشاريع ديتيلز' : 'DETAILS Flagship Models'}>
+        {hero.models.map((m, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class="dt-switcher__btn"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-model-idx={idx}
+          >
+            <span class="dt-switcher__code dt-ltr">{m.code}</span>
+            <span class="dt-switcher__name">{m.title[locale]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ modelsPayload }}>
+  (() => {
+    const models = JSON.parse(modelsPayload);
+    const vp = document.getElementById('dt-hero-viewport');
+    const cadImg = document.getElementById('dt-vp-cad');
+    const photoImg = document.getElementById('dt-vp-photo');
+    const codeEl = document.getElementById('dt-vp-code');
+    const elevEl = document.getElementById('dt-vp-elev');
+    const titleEl = document.getElementById('dt-vp-title');
+    const metaEl = document.getElementById('dt-vp-meta');
+    const replayBtn = document.getElementById('dt-vp-replay');
+    const tabs = document.querySelectorAll('[data-model-idx]');
+    if (!vp || !cadImg || !photoImg) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let buildTimer = null;
+
+    const triggerBuild = () => {
+      if (reduced) {
+        vp.removeAttribute('data-building');
+        return;
+      }
+      if (buildTimer) clearTimeout(buildTimer);
+      vp.removeAttribute('data-building');
+      void vp.offsetWidth;
+      vp.setAttribute('data-building', '');
+      buildTimer = setTimeout(() => {
+        vp.removeAttribute('data-building');
+      }, 2950);
+    };
+
+    // Initial page-entry construction completion cleanup
+    if (!reduced) {
+      buildTimer = setTimeout(() => {
+        vp.removeAttribute('data-building');
+      }, 2950);
+    } else {
+      vp.removeAttribute('data-building');
+    }
+
+    // Smooth engineering counter animation on initial entry
+    if (!reduced) {
+      document.querySelectorAll('[data-count-to]').forEach((el) => {
+        const target = parseInt(el.getAttribute('data-count-to') || '0', 10);
+        if (!target) return;
+        const start = performance.now();
+        const dur = 1500;
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = String(Math.round(target * eased));
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    replayBtn?.addEventListener('click', triggerBuild);
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-model-idx') || 0);
+        const m = models[idx];
+        if (!m) return;
+
+        tabs.forEach((t) => t.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+
+        cadImg.src = m.image;
+        photoImg.src = m.image;
+        photoImg.alt = m.title;
+        if (codeEl) codeEl.textContent = `${m.code} · SBC 201`;
+        if (elevEl) elevEl.textContent = `MAX EL ${m.elevationMax}`;
+        if (titleEl) titleEl.textContent = m.title;
+        if (metaEl) metaEl.textContent = m.meta;
+
+        triggerBuild();
+      });
+    });
+  })();
+</script>

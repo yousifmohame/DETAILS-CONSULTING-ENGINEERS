@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import { DETAILS_DATA, type Locale } from '../data/details.data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dir = locale === 'ar' ? 'rtl' : 'ltr';
+const title = DETAILS_DATA.brand.seoTitle[locale];
+const description = DETAILS_DATA.brand.seoDescription[locale];
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#102835" />
+    <link rel="icon" href="https://details-consults.com/logo-mark.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body id="top">
+    <!-- Shared Architectural Pen-Plotter SVG Filter (Petroleum Navy Ink Edges on Transparent Paper) -->
+    <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+      <defs>
+        <filter id="dt-cad-plotter" color-interpolation-filters="sRGB">
+          <feColorMatrix type="saturate" values="0" result="gray" />
+          <feConvolveMatrix
+            in="gray"
+            order="3"
+            kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1"
+            preserveAlpha="true"
+            result="edges"
+          />
+          <feColorMatrix
+            in="edges"
+            type="matrix"
+            values="0 0 0 0 0.06
+                    0 0 0 0 0.16
+                    0 0 0 0 0.21
+                    3.4 3.4 3.4 -0.32 0"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <slot />
+  </body>
+</html>
